@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VoyagePlan - All In One Travel App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #fdf2ff 0%, #f0f9ff 100%);
+  min-height: 100vh;
+  padding: 20px;
+  color: #333;
+}
+
+.page {
+  display: none;
+  min-height: calc(100vh - 40px);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.page.active {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.app-container {
+  max-width: 900px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  position: relative;
+  min-height: 85vh;
+}
+
+.app-header {
+  background: linear-gradient(135deg, #8a2be2 0%, #4a00e0 100%);
+  color: white;
+  padding: 24px 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.app-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: 2.2rem;
+  margin-bottom: 8px;
+}
+
+.app-header p {
+  opacity: 0.9;
+  font-weight: 300;
+}
+
+.header-decoration {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  top: -60px;
+  right: -60px;
+}
+
+.header-decoration:before {
+  content: "";
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  bottom: 40px;
+  left: -100px;
+}
+
+.card {
+  padding: 32px;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+h2 {
+  color: #4a00e0;
+  margin-bottom: 28px;
+  text-align: center;
+  font-size: 1.8rem;
+  position: relative;
+  padding-bottom: 12px;
+}
+
+h2:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 3px;
+  background: linear-gradient(to right, #8a2be2, #4a00e0);
+  border-radius: 2px;
+}
+
+.form-group {
+  margin-bottom: 22px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #444;
+  font-size: 0.95rem;
+}
+
+.input-with-icon {
+  position: relative;
+}
+
+.input-with-icon i {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8a2be2;
+}
+
+input, select {
+  width: 100%;
+  padding: 16px 16px 16px 48px;
+  border-radius: 12px;
+  border: 2px solid #e1e1e1;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background-color: #fafafa;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #8a2be2;
+  box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.1);
+  background-color: white;
+}
+
+.btn {
+  padding: 16px 32px;
+  border-radius: 12px;
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #8a2be2 0%, #4a00e0 100%);
+  color: white;
+  margin-top: 10px;
+  width: 100%;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(138, 43, 226, 0.2);
+}
+
+.btn-secondary {
+  background: #f0f0f0;
+  color: #444;
+  margin-top: 15px;
+  width: 100%;
+}
+
+.btn-secondary:hover {
+  background: #e0e0e0;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+  color: white;
+  margin-top: 15px;
+  width: 100%;
+}
+
+.btn-danger:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(255, 65, 108, 0.2);
+}
+
+.destination-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s ease;
+  cursor: pointer;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.destination-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+}
+
+.destination-image {
+  height: 200px;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.destination-card:hover .destination-image {
+  transform: scale(1.05);
+}
+
+.destination-info {
+  padding: 20px;
+}
+
+.destination-name {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.destination-desc {
+  color: #666;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+.destination-price {
+  color: #4a00e0;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.destination-tags {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  background: #f0e6ff;
+  color: #8a2be2;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.option-card {
+  background: white;
+  border: 2px solid #e1e1e1;
+  border-radius: 12px;
+  padding: 20px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.option-card:hover {
+  border-color: #8a2be2;
+  transform: translateY(-5px);
+}
+
+.option-card.active {
+  border-color: #8a2be2;
+  background: #f8f4ff;
+  box-shadow: 0 8px 20px rgba(138, 43, 226, 0.1);
+}
+
+.option-icon {
+  font-size: 2rem;
+  margin-bottom: 10px;
+  color: #8a2be2;
+}
+
+.price-display {
+  background: #f8f4ff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 25px;
+  text-align: center;
+  border-left: 4px solid #8a2be2;
+}
+
+.price-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #4a00e0;
+  margin: 10px 0;
+}
+
+.summary-container {
+  background: #f9f9f9;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.summary-item:last-child {
+  border-bottom: none;
+  font-weight: 600;
+  font-size: 1.2rem;
+  color: #4a00e0;
+}
+
+.flight-animation {
+  text-align: center;
+  margin: 30px 0;
+}
+
+.flight-path {
+  display: inline-block;
+  font-size: 2.5rem;
+  color: #8a2be2;
+  animation: flightMove 2s infinite;
+}
+
+@keyframes flightMove {
+  0% { transform: translateX(-30px) rotate(-10deg); opacity: 0.5; }
+  50% { transform: translateX(30px) rotate(10deg); opacity: 1; }
+  100% { transform: translateX(-30px) rotate(-10deg); opacity: 0.5; }
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.nav-buttons .btn {
+  flex: 1;
+}
+
+.progress-container {
+  padding: 20px 32px;
+  background: white;
+  border-bottom: 1px solid #eee;
+}
+
+.progress-bar {
+  height: 6px;
+  background: #f0f0f0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, #8a2be2, #4a00e0);
+  width: 20%;
+  transition: width 0.5s ease;
+}
+
+.progress-steps {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+.progress-step {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #999;
+  position: relative;
+}
+
+.progress-step.active {
+  color: #4a00e0;
+  font-weight: 600;
+}
+
+.progress-step.active:before {
+  content: "";
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #4a00e0;
+}
+
+.booking-confirmation {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.booking-confirmation i {
+  font-size: 4rem;
+  color: #4CAF50;
+  margin-bottom: 20px;
+}
+
+.booking-id {
+  background: #f0f9ff;
+  padding: 15px;
+  border-radius: 12px;
+  margin: 20px 0;
+  font-family: monospace;
+  font-size: 1.2rem;
+  color: #4a00e0;
+}
+
+.notification {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #4a00e0;
+  color: white;
+  padding: 16px 24px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.5s ease;
+  z-index: 1000;
+  max-width: 350px;
+}
+
+.notification.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.selected-destination-banner {
+  background: linear-gradient(135deg, #8a2be2 0%, #4a00e0 100%);
+  color: white;
+  padding: 15px;
+  border-radius: 12px;
+  margin: 20px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  animation: slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.destination-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.destinations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.explore-btn-container {
+  text-align: center;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: #ff416c;
+  color: white;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  z-index: 2;
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    border-radius: 16px;
+  }
+  
+  .card {
+    padding: 24px 20px;
+  }
+  
+  .option-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .nav-buttons {
+    flex-direction: column;
+  }
+  
+  .destinations-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .destination-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app-container">
+  <!-- Progress Bar -->
+  <div class="progress-container">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-steps">
+      <div class="progress-step active" id="step1">Login</div>
+      <div class="progress-step" id="step2">Destination</div>
+      <div class="progress-step" id="step3">Transport</div>
+      <div class="progress-step" id="step4">Hotel</div>
+      <div class="progress-step" id="step5">Summary</div>
+    </div>
+  </div>
+  
+  <!-- LOGIN PAGE -->
+  <div id="login" class="page active">
+    <div class="card">
+      <h2>Welcome to VoyagePlan</h2>
+      <p style="text-align: center; color: #666; margin-bottom: 30px;">Your personal travel assistant for seamless bookings</p>
+      
+      <div class="form-group">
+        <label for="user">Username</label>
+        <div class="input-with-icon">
+          <i class="fas fa-user"></i>
+          <input type="text" id="user" placeholder="Enter your username">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="pass">Password</label>
+        <div class="input-with-icon">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="pass" placeholder="Enter your password">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <button class="btn btn-primary" onclick="login()">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+      </div>
+      
+      <p style="text-align: center; margin-top: 20px; color: #666;">
+        Don't have an account? <a href="#" style="color: #8a2be2; font-weight: 500;">Sign up here</a>
+      </p>
+    </div>
+  </div>
+  
+  <!-- HOME PAGE -->
+  <div id="home" class="page">
+    <div class="card">
+      <div class="destination-header">
+        <h2 style="margin: 0;">Choose Your Destination</h2>
+        <div style="display: flex; gap: 10px;">
+          <select onchange="setLang(this.value)" style="padding: 10px; border-radius: 8px; border: 2px solid #e1e1e1;">
+            <option value="en">🇺🇸 English</option>
+            <option value="ta">🇮🇳 தமிழ்</option>
+            <option value="hi">🇮🇳 हिन्दी</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="fr">🇫🇷 Français</option>
+          </select>
+          <button class="btn btn-secondary" onclick="logout()" style="padding: 10px 15px;">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </div>
+      </div>
+      
+      <p id="title" style="text-align: center; margin-bottom: 30px; color: #666;">Discover amazing places for your next adventure</p>
+      
+      <!-- Selected Destination Banner -->
+      <div id="selectedDestinationBanner" class="selected-destination-banner" style="display: none;">
+        <div>
+          <h3 style="margin: 0; font-size: 1.2rem;">Selected Destination</h3>
+          <p id="selectedDestinationName" style="margin: 5px 0 0 0; opacity: 0.9;"></p>
+        </div>
+        <button class="btn btn-primary" onclick="goToTransport()" style="width: auto; padding: 10px 20px;">
+          Explore <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+      
+      <!-- Destinations Grid -->
+      <div class="destinations-grid" id="destinations">
+        <!-- Destinations will be loaded by JavaScript -->
+      </div>
+      
+      <div class="flight-animation">
+        <div class="flight-path">✈</div>
+        <p style="color: #666; margin-top: 10px;">Click on a destination to get started</p>
+      </div>
+      
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="showRecommendations()">
+          <i class="fas fa-lightbulb"></i> Get Recommendations
+        </button>
+        <button class="btn btn-primary" id="exploreBtn" onclick="goToTransport()" style="display: none;">
+          <i class="fas fa-compass"></i> Explore Selected Destination
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- TRANSPORT PAGE -->
+  <div id="transport" class="page">
+    <div class="card">
+      <h2>Transport Booking</h2>
+      
+      <div class="option-grid">
+        <div class="option-card" onclick="selectTransport('Flight', this)">
+          <div class="option-icon">✈</div>
+          <div style="font-weight: 600;">Flight</div>
+          <div style="font-size: 0.85rem; color: #666; margin-top: 5px;">Fast & Comfortable</div>
+        </div>
+        <div class="option-card" onclick="selectTransport('Train', this)">
+          <div class="option-icon">🚆</div>
+          <div style="font-weight: 600;">Train</div>
+          <div style="font-size: 0.85rem; color: #666; margin-top: 5px;">Scenic & Economical</div>
+        </div>
+        <div class="option-card" onclick="selectTransport('Bus', this)">
+          <div class="option-icon">🚌</div>
+          <div style="font-weight: 600;">Bus</div>
+          <div style="font-size: 0.85rem; color: #666; margin-top: 5px;">Budget Friendly</div>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="tType">Transport Type</label>
+        <div class="input-with-icon">
+          <i class="fas fa-train"></i>
+          <select id="tType"></select>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="tTime">Timing</label>
+        <div class="input-with-icon">
+          <i class="fas fa-clock"></i>
+          <select id="tTime"></select>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="seatType">Seat Preference</label>
+        <div class="input-with-icon">
+          <i class="fas fa-chair"></i>
+          <select id="seatType">
+            <option>Window</option>
+            <option>Middle</option>
+            <option>Aisle</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="passengers">Number of Passengers</label>
+        <div class="input-with-icon">
+          <i class="fas fa-users"></i>
+          <input type="number" id="passengers" min="1" max="10" value="1" oninput="calcTransport()">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="travelDate">Travel Date</label>
+        <div class="input-with-icon">
+          <i class="fas fa-calendar-alt"></i>
+          <input type="date" id="travelDate">
+        </div>
+      </div>
+      
+      <div class="price-display">
+        <div>Transport Price</div>
+        <div class="price-value">₹<span id="tPrice">0</span></div>
+        <div style="color: #666; font-size: 0.9rem;">Inclusive of all taxes</div>
+      </div>
+      
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="go('home')">
+          <i class="fas fa-arrow-left"></i> Back
+        </button>
+        <button class="btn btn-primary" onclick="assignSeat()">
+          Continue <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- HOTEL PAGE -->
+  <div id="hotel" class="page">
+    <div class="card">
+      <h2>Hotel Booking</h2>
+      
+      <div id="hotelImgContainer" style="margin-bottom: 25px; border-radius: 16px; overflow: hidden;">
+        <img id="hotelImg" class="destination-image">
+      </div>
+      
+      <div class="form-group">
+        <label for="hotelName">Select Hotel</label>
+        <div class="input-with-icon">
+          <i class="fas fa-hotel"></i>
+          <select id="hotelName" onchange="calcHotel()">
+            <option value="Taj">Taj Hotel - Luxury Experience</option>
+            <option value="Grand">Grand Palace - Premium Comfort</option>
+            <option value="Budget">Budget Inn - Economic Stay</option>
+            <option value="Resort">Beach Resort - All Inclusive</option>
+            <option value="Boutique">Boutique Hotel - Unique Experience</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="roomType">Room Type</label>
+        <div class="input-with-icon">
+          <i class="fas fa-bed"></i>
+          <select id="roomType" onchange="calcHotel()">
+            <option value="AC">AC Room</option>
+            <option value="Non-AC">Non-AC Room</option>
+            <option value="Suite">Suite</option>
+            <option value="Deluxe">Deluxe Room</option>
+            <option value="Family">Family Room</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="members">Number of Guests</label>
+        <div class="input-with-icon">
+          <i class="fas fa-user-friends"></i>
+          <input type="number" id="members" min="1" max="6" value="1" oninput="calcHotel()">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="days">Number of Nights</label>
+        <div class="input-with-icon">
+          <i class="fas fa-moon"></i>
+          <input type="number" id="days" min="1" max="30" value="1" oninput="calcHotel()">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="hotelDate">Check-in Date</label>
+        <div class="input-with-icon">
+          <i class="fas fa-calendar-check"></i>
+          <input type="date" id="hotelDate">
+        </div>
+      </div>
+      
+      <div class="price-display">
+        <div>Hotel Price</div>
+        <div class="price-value">₹<span id="hPrice">0</span></div>
+        <div style="color: #666; font-size: 0.9rem;">Per night price displayed</div>
+      </div>
+      
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="go('transport')">
+          <i class="fas fa-arrow-left"></i> Back
+        </button>
+        <button class="btn btn-primary" onclick="assignRoom()">
+          Book Room <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- SUMMARY PAGE -->
+  <div id="summary" class="page">
+    <div class="card">
+      <h2>Booking Summary</h2>
+      
+      <div class="summary-container" id="sum">
+        <!-- Summary will be loaded here -->
+      </div>
+      
+      <div class="price-display" style="margin-top: 20px;">
+        <div>Total Booking Amount</div>
+        <div class="price-value">₹<span id="totalPrice">0</span></div>
+        <div style="color: #666; font-size: 0.9rem;">Inclusive of all taxes and charges</div>
+      </div>
+      
+      <div class="nav-buttons">
+        <button class="btn btn-secondary" onclick="go('home')">
+          <i class="fas fa-home"></i> Home
+        </button>
+        <button class="btn btn-primary" onclick="confirmBooking()">
+          <i class="fas fa-check-circle"></i> Confirm Booking
+        </button>
+        <button class="btn btn-danger" onclick="cancel()">
+          <i class="fas fa-times-circle"></i> Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- CONFIRMATION PAGE -->
+  <div id="confirmation" class="page">
+    <div class="booking-confirmation">
+      <i class="fas fa-check-circle"></i>
+      <h2>Booking Confirmed!</h2>
+      <p style="color: #666; margin-bottom: 20px; max-width: 500px; margin-left: auto; margin-right: auto;">
+        Your travel booking has been successfully confirmed. You will receive an email with all the details shortly.
+      </p>
+      
+      <div class="booking-id">
+        Booking ID: <span id="bookingId">VP-2837465</span>
+      </div>
+      
+      <div style="margin-top: 30px;">
+        <button class="btn btn-primary" onclick="downloadTicket()">
+          <i class="fas fa-download"></i> Download Ticket
+        </button>
+        <button class="btn btn-secondary" onclick="go('home')" style="margin-top: 15px;">
+          <i class="fas fa-home"></i> Back to Home
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notification -->
+<div class="notification" id="notification">
+  <div id="notificationText">This is a notification</div>
+</div>
+
+<script>
+// Global booking object
+let booking = {
+  user: null,
+  destination: null,
+  transport: null,
+  hotel: null,
+  totalPrice: 0
+};
+
+// 10 Destinations with Images
+const destinations = [
+  {
+    id: "Goa",
+    name: "Goa",
+    desc: "Famous for its beaches, nightlife and Portuguese heritage",
+    price: "₹3,500",
+    tags: ["Beaches", "Nightlife", "Adventure"],
+    img: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    bestFor: "Beach lovers & Party enthusiasts"
+  },
+  {
+    id: "Kerala",
+    name: "Kerala",
+    desc: "God's Own Country with backwaters and lush greenery",
+    price: "₹4,000",
+    tags: ["Backwaters", "Ayurveda", "Wildlife"],
+    img: "https://images.unsplash.com/photo-1596176530529-78163a4f7af2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    bestFor: "Nature lovers & Wellness seekers"
+  },
+  {
+    id: "Rajasthan",
+    name: "Rajasthan",
+    desc: "Land of kings with majestic forts and desert landscapes",
+    price: "₹3,800",
+    tags: ["Desert", "Forts", "Culture"],
+    img: "https://images.unsplash.com/photo-1524307875964-4c93f6f44e7c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    bestFor: "History buffs & Culture enthusiasts"
+  },
+  {
+    id: "Himachal",
+    name: "Himachal Pradesh",
+    desc: "Snow-capped mountains and beautiful hill stations",
+    price: "₹4,500",
+    tags: ["Mountains", "Snow", "Trekking"],
+    img: "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    bestFor: "Adventure seekers & Nature lovers"
+  },
+  {
+    id: "TamilNadu",
+    name: "Tamil Nadu",
+    desc: "Rich cultural heritage with magnificent temples",
+    price: "₹3,200",
+    tags: ["Temples", "Culture", "Heritage"],
+    img: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    bestFor: "Spiritual seekers & Heritage explorers"
+  },
+  {
+    id: "Uttarakhand",
+    name: "Uttarakhand",
+    desc: "Gateway to the Himalayas with spiritual significance",
+    price: "₹3,900",
+    tags: ["Himalayas", "Pilgrimage", "Nature"],
+    img: "https://images.unsplash.com/photo-1626358213066-0e72feb305e3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    bestFor: "Spiritual travelers & Mountain lovers"
+  },
+  {
+    id: "Kashmir",
+    name: "Kashmir",
+    desc: "Paradise on earth with stunning valleys and lakes",
+    price: "₹5,000",
+    tags: ["Valleys", "Lakes", "Scenic"],
+    img: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    bestFor: "Honeymooners & Photography enthusiasts"
+  },
+  {
+    id: "Maharashtra",
+    name: "Maharashtra",
+    desc: "Vibrant state with bustling cities and ancient caves",
+    price: "₹3,600",
+    tags: ["Cities", "Caves", "Beaches"],
+    img: "https://images.unsplash.com/photo-1564507004663-b6dfb3e2ede7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    bestFor: "Urban explorers & History lovers"
+  },
+  {
+    id: "Sikkim",
+    name: "Sikkim",
+    desc: "Northeastern gem with Buddhist monasteries and mountains",
+    price: "₹4,200",
+    tags: ["Buddhism", "Mountains", "Culture"],
+    img: "https://images.unsplash.com/photo-1585506936724-fa0c19e5d6a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    bestFor: "Peace seekers & Mountain adventurers"
+  },
+  {
+    id: "Andaman",
+    name: "Andaman Islands",
+    desc: "Pristine islands with crystal clear waters and coral reefs",
+    price: "₹4,800",
+    tags: ["Islands", "Beaches", "Diving"],
+    img: "https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    bestFor: "Beach bums & Water sports enthusiasts"
+  }
+];
+
+const hotelImgs = {
+  Taj: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+  Grand: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+  Budget: "https://images.unsplash.com/photo-1505691938895-1758d7feb511?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+  Resort: "https://images.unsplash.com/photo-1564501049418-3c27787d01e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+  Boutique: "https://images.unsplash.com/photo-1590490360182-c33d57733427?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+};
+
+const transportPrice = { Flight: 3000, Train: 1500, Bus: 1000 };
+const hotelBase = { Taj: 3000, Grand: 2000, Budget: 1200, Resort: 2500, Boutique: 1800 };
+
+const data = {
+  Flight: { 
+    types: ["IndiGo", "Air India", "SpiceJet", "Vistara", "Go First"], 
+    times: ["06:00 AM", "09:30 AM", "12:00 PM", "03:45 PM", "06:30 PM", "10:00 PM"] 
+  },
+  Train: { 
+    types: ["Express", "Superfast", "Rajdhani", "Shatabdi", "Duronto"], 
+    times: ["05:30 AM", "08:15 AM", "11:00 AM", "02:30 PM", "06:45 PM", "10:30 PM"] 
+  },
+  Bus: { 
+    types: ["Volvo AC", "Sleeper", "Semi-Sleeper", "Non-AC", "Luxury"], 
+    times: ["06:00 AM", "10:30 AM", "02:00 PM", "06:45 PM", "10:00 PM", "11:30 PM"] 
+  }
+};
+
+// Initialize the app
+document.addEventListener('DOMContentLoaded', function() {
+  // Set min date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('travelDate').min = today;
+  document.getElementById('hotelDate').min = today;
+  
+  // Set default dates (today + 7 days)
+  const nextWeek = new Date();
+  nextWeek.setDate(nextWeek.getDate() + 7);
+  const nextWeekStr = nextWeek.toISOString().split('T')[0];
+  
+  document.getElementById('travelDate').value = nextWeekStr;
+  document.getElementById('hotelDate').value = nextWeekStr;
+  
+  // Load destinations
+  loadDestinations();
+  
+  // Show login page
+  go('login');
+});
+
+// Navigation function
+function go(id) {
+  // Update progress bar
+  updateProgress(id);
+  
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+  
+  // Show target page
+  document.getElementById(id).classList.add('active');
+  
+  // Trigger animations
+  setTimeout(() => {
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+      card.style.animation = 'none';
+      setTimeout(() => {
+        card.style.animation = 'fadeInUp 0.6s ease-out';
+      }, 10);
+    });
+  }, 50);
+}
+
+// Update progress bar
+function updateProgress(currentPage) {
+  const progressMap = {
+    'login': 20,
+    'home': 40,
+    'transport': 60,
+    'hotel': 80,
+    'summary': 100,
+    'confirmation': 100
+  };
+  
+  // Update progress fill
+  document.getElementById('progressFill').style.width = `${progressMap[currentPage] || 20}%`;
+  
+  // Update active steps
+  const stepMap = {
+    'login': 1,
+    'home': 2,
+    'transport': 3,
+    'hotel': 4,
+    'summary': 5,
+    'confirmation': 5
+  };
+  
+  const activeStep = stepMap[currentPage] || 1;
+  
+  // Remove active class from all steps
+  document.querySelectorAll('.progress-step').forEach((step, index) => {
+    step.classList.remove('active');
+    if (index + 1 <= activeStep) {
+      step.classList.add('active');
+    }
+  });
+}
+
+// Login function
+function login() {
+  const user = document.getElementById('user').value;
+  const pass = document.getElementById('pass').value;
+  
+  if (!user || !pass) {
+    showNotification('Please enter both username and password');
+    return;
+  }
+  
+  booking.user = user;
+  
+  // Show welcome message
+  showNotification(`Welcome back, ${user}!`);
+  
+  // Go to home page
+  go('home');
+}
+
+// Logout function
+function logout() {
+  booking = {};
+  document.getElementById('user').value = '';
+  document.getElementById('pass').value = '';
+  go('login');
+  showNotification('Logged out successfully');
+}
+
+// Load destinations on home page
+function loadDestinations() {
+  const container = document.getElementById('destinations');
+  container.innerHTML = '';
+  
+  // Add popular badge to first 3 destinations
+  destinations.forEach((dest, index) => {
+    const isPopular = index < 3;
+    
+    const card = document.createElement('div');
+    card.className = 'destination-card';
+    card.onclick = () => selectDestination(dest.id);
+    
+    card.innerHTML = `
+      ${isPopular ? '<div class="badge">Popular</div>' : ''}
+      <img src="${dest.img}" alt="${dest.name}" class="destination-image">
+      <div class="destination-info">
+        <div class="destination-name">${dest.name}</div>
+        <div class="destination-desc">${dest.desc}</div>
+        <div style="font-size: 0.85rem; color: #888; margin-bottom: 10px;">
+          <i class="fas fa-user-check" style="margin-right: 5px;"></i> Best for: ${dest.bestFor}
+        </div>
+        <div class="destination-price">Starting from ${dest.price}</div>
+        <div class="destination-tags">
+          ${dest.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+        </div>
+      </div>
+    `;
+    
+    container.appendChild(card);
+  });
+}
+
+// Select destination
+function selectDestination(destId) {
+  const dest = destinations.find(d => d.id === destId);
+  
+  if (!dest) return;
+  
+  booking.destination = destId;
+  
+  // Remove selection from all cards
+  document.querySelectorAll('.destination-card').forEach(card => {
+    card.style.border = '2px solid #e1e1e1';
+  });
+  
+  // Highlight selected card
+  event.currentTarget.style.border = '2px solid #8a2be2';
+  
+  // Show selected destination banner
+  const banner = document.getElementById('selectedDestinationBanner');
+  const destName = document.getElementById('selectedDestinationName');
+  const exploreBtn = document.getElementById('exploreBtn');
+  
+  destName.textContent = `${dest.name} • ${dest.price}`;
+  banner.style.display = 'flex';
+  exploreBtn.style.display = 'flex';
+  
+  // Show notification
+  showNotification(`${dest.name} selected! Ready to explore?`);
+}
+
+// Go to transport page
+function goToTransport() {
+  if (!booking.destination) {
+    showNotification('Please select a destination first');
+    return;
+  }
+  
+  // Show destination in notification
+  const dest = destinations.find(d => d.id === booking.destination);
+  showNotification(`Great choice! Planning your trip to ${dest.name}`);
+  
+  go('transport');
+}
+
+// Show recommendations
+function showRecommendations() {
+  if (!booking.destination) {
+    // If no destination selected, recommend a random one
+    const randomDest = destinations[Math.floor(Math.random() * destinations.length)];
+    showNotification(`Try ${randomDest.name} - ${randomDest.desc}`);
+  } else {
+    // Find similar destinations based on tags
+    const currentDest = destinations.find(d => d.id === booking.destination);
+    const similarDests = destinations.filter(d => 
+      d.id !== booking.destination && 
+      d.tags.some(tag => currentDest.tags.includes(tag))
+    );
+    
+    if (similarDests.length > 0) {
+      const recDest = similarDests[Math.floor(Math.random() * similarDests.length)];
+      showNotification(`Since you like ${currentDest.name}, you might also enjoy ${recDest.name}!`);
+    } else {
+      const randomDest = destinations[Math.floor(Math.random() * destinations.length)];
+      showNotification(`You might also enjoy ${randomDest.name} for your next trip!`);
+    }
+  }
+}
+
+// Select transport type
+function selectTransport(t, el) {
+  booking.transport = t;
+  
+  // Remove active class from all transport options
+  document.querySelectorAll('.option-card').forEach(card => {
+    card.classList.remove('active');
+  });
+  
+  // Add active class to selected option
+  el.classList.add('active');
+  
+  // Populate transport type and time options
+  const typeSelect = document.getElementById('tType');
+  const timeSelect = document.getElementById('tTime');
+  
+  typeSelect.innerHTML = '';
+  timeSelect.innerHTML = '';
+  
+  data[t].types.forEach(type => {
+    const option = document.createElement('option');
+    option.value = type;
+    option.text = type;
+    typeSelect.add(option);
+  });
+  
+  data[t].times.forEach(time => {
+    const option = document.createElement('option');
+    option.value = time;
+    option.text = time;
+    timeSelect.add(option);
+  });
+  
+  // Calculate transport price
+  calcTransport();
+}
+
+// Calculate transport price
+function calcTransport() {
+  let price = transportPrice[booking.transport || "Bus"];
+  let count = parseInt(document.getElementById("passengers").value) || 1;
+  
+  // Apply discounts for multiple passengers
+  if (count > 2) {
+    price = price * 0.9; // 10% discount for 3+ passengers
+  }
+  
+  if (count > 4) {
+    price = price * 0.85; // 15% discount for 5+ passengers
+  }
+  
+  document.getElementById("tPrice").innerText = (price * count).toLocaleString();
+}
+
+// Assign seat and continue
+function assignSeat() {
+  if (!booking.transport) {
+    showNotification('Please select a transport type');
+    return;
+  }
+  
+  booking.tPrice = document.getElementById("tPrice").innerText;
+  booking.seat = document.getElementById("seatType").value;
+  booking.passengers = document.getElementById("passengers").value;
+  booking.travelDate = document.getElementById("travelDate").value;
+  booking.transportType = document.getElementById("tType").value;
+  booking.transportTime = document.getElementById("tTime").value;
+  
+  showNotification('Transport booked successfully! Now select your hotel.');
+  go('hotel');
+}
+
+// Calculate hotel price
+function calcHotel() {
+  const hotelName = document.getElementById("hotelName").value;
+  const hotelImg = document.getElementById("hotelImg");
+  
+  // Update hotel image
+  hotelImg.src = hotelImgs[hotelName];
+  
+  // Calculate price
+  let basePrice = hotelBase[hotelName] || 1500;
+  const roomType = document.getElementById("roomType").value;
+  const members = parseInt(document.getElementById("members").value) || 1;
+  const days = parseInt(document.getElementById("days").value) || 1;
+  
+  // Adjust price based on room type
+  if (roomType === "AC") basePrice += 500;
+  if (roomType === "Suite") basePrice += 1500;
+  if (roomType === "Deluxe") basePrice += 800;
+  if (roomType === "Family") basePrice += 1000;
+  
+  // Adjust price for extra guests
+  if (members > 2) basePrice += 300;
+  
+  const total = basePrice * days;
+  document.getElementById("hPrice").innerText = total.toLocaleString();
+}
+
+// Assign room and continue
+function assignRoom() {
+  booking.hotel = document.getElementById("hotelName").value;
+  booking.room = document.getElementById("roomType").value;
+  booking.hPrice = document.getElementById("hPrice").innerText;
+  booking.guests = document.getElementById("members").value;
+  booking.nights = document.getElementById("days").value;
+  booking.checkInDate = document.getElementById("hotelDate").value;
+  
+  showNotification('Hotel booked successfully! Review your booking.');
+  showSummary();
+}
+
+// Show booking summary
+function showSummary() {
+  const dest = destinations.find(d => d.id === booking.destination);
+  const transportPrice = parseInt(booking.tPrice.replace(/,/g, '')) || 0;
+  const hotelPrice = parseInt(booking.hPrice.replace(/,/g, '')) || 0;
+  const totalPrice = transportPrice + hotelPrice;
+  
+  booking.totalPrice = totalPrice;
+  
+  document.getElementById("totalPrice").innerText = totalPrice.toLocaleString();
+  
+  const summaryHTML = `
+    <div class="summary-item">
+      <span>Destination:</span>
+      <span><strong>${dest ? dest.name : booking.destination}</strong></span>
+    </div>
+    <div class="summary-item">
+      <span>Transport:</span>
+      <span>${booking.transport} (${booking.transportType}) - ₹${booking.tPrice}</span>
+    </div>
+    <div class="summary-item">
+      <span>Travel Date:</span>
+      <span>${booking.travelDate}</span>
+    </div>
+    <div class="summary-item">
+      <span>Travel Time:</span>
+      <span>${booking.transportTime}</span>
+    </div>
+    <div class="summary-item">
+      <span>Hotel:</span>
+      <span>${booking.hotel} (${booking.room}) - ₹${booking.hPrice}</span>
+    </div>
+    <div class="summary-item">
+      <span>Check-in Date:</span>
+      <span>${booking.checkInDate}</span>
+    </div>
+    <div class="summary-item">
+      <span>Number of Nights:</span>
+      <span>${booking.nights}</span>
+    </div>
+    <div class="summary-item">
+      <span>Number of Guests:</span>
+      <span>${booking.guests}</span>
+    </div>
+    <div class="summary-item">
+      <span>Total Amount:</span>
+      <span>₹${totalPrice.toLocaleString()}</span>
+    </div>
+  `;
+  
+  document.getElementById("sum").innerHTML = summaryHTML;
+  go('summary');
+}
+
+// Confirm booking
+function confirmBooking() {
+  // Generate a random booking ID
+  const bookingId = 'VP-' + Math.floor(1000000 + Math.random() * 9000000);
+  document.getElementById('bookingId').textContent = bookingId;
+  
+  // Show confirmation page
+  go('confirmation');
+  
+  // Show success notification
+  showNotification('🎉 Booking confirmed successfully! Check your email for details.');
+}
+
+// Cancel booking
+function cancel() {
+  if (confirm('Are you sure you want to cancel this booking?')) {
+    booking = {};
+    showNotification('Booking cancelled successfully');
+    go('home');
+  }
+}
+
+// Download ticket
+function downloadTicket() {
+  showNotification('Ticket download started. Check your downloads folder.');
+  // In a real app, this would generate and download a PDF ticket
+}
+
+// Set language
+function setLang(l) {
+  const title = document.getElementById('title');
+  const languages = {
+    'en': 'Choose Your Destination',
+    'ta': 'உங்கள் இலக்கைத் தேர்ந்தெடுக்கவும்',
+    'hi': 'अपना गंतव्य चुनें',
+    'es': 'Elige tu destino',
+    'fr': 'Choisissez votre destination'
+  };
+  
+  title.innerText = languages[l] || languages['en'];
+  showNotification(`Language changed to ${l === 'ta' ? 'Tamil' : l === 'hi' ? 'Hindi' : l === 'es' ? 'Spanish' : l === 'fr' ? 'French' : 'English'}`);
+}
+
+// Show notification
+function showNotification(message) {
+  const notification = document.getElementById('notification');
+  const notificationText = document.getElementById('notificationText');
+  
+  notificationText.textContent = message;
+  notification.classList.add('show');
+  
+  setTimeout(() => {
+    notification.classList.remove('show');
+  }, 3000);
+}
+</script>
+</body>
+</html>
